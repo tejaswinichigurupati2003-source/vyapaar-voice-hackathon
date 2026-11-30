@@ -14,6 +14,7 @@ import {createSpeechProviders} from '../services/speech.js';
 import {createDemoApp} from '../demo-server.js';
 import {seedStarterData} from '../services/onboarding.js';
 import {createBusinessService} from '../services/business.js';
+import {loadToday,loadCustomerHistory} from '../services/dashboard.js';
 
 const root=path.resolve(import.meta.dirname,'..');
 const local=await fs.readFile(path.join(root,'.env'),'utf8').then(dotenv.parse).catch(()=>({}));
@@ -75,6 +76,14 @@ test('PostgreSQL WhatsApp workflow: queue, links, confirmation, retries and voic
   const providers={supportsButtons:false,downloadAudio:async()=>{downloads++;return{buffer:ogg,mimeType:'audio/ogg'};},transcribe:async()=>{if(failSpeech)throw Object.assign(new Error('speech error'),{retryable:false});return'Ramesh ka balance kitna hai';},synthesize:async()=>ogg,uploadAudio:async()=> 'media-reference',sendAudio:async()=>{outgoing.push({audio:true});return'audio-id';},sendText:async(to,message)=>{if(failSend)throw new Error('network');outgoing.push({to,message});return crypto.randomUUID();},sendConfirmation:async(to,message)=>{outgoing.push({to,message});return crypto.randomUUID();}};
   const worker=createWhatsAppProcessor({store,providers,logger:{error(){},warn(){}}});
   const enqueue=async(text,extra={})=>{const item={messageId:crypto.randomUUID(),sender:phone,timestamp:Math.floor(Date.now()/1000),type:'text',text,...extra};await store.enqueue({messages:[item],receipts:[]});return item;};
+
+  await t.test('dashboard history keeps merchant data isolated and retains opening balances',async()=>{
+    const customer=(await query('SELECT id FROM customers WHERE merchant_id=$1',[merchant.id])).rows[0];
+    const history=await loadCustomerHistory(query,merchant.id,customer.id);
+    assert.equal(history.customer.balanceMinor,500000);assert.equal(history.openingBalanceMinor,500000);assert.equal(history.entries.length,0);
+    assert.equal(await loadCustomerHistory(query,crypto.randomUUID(),customer.id),null);
+    assert.equal((await loadToday(query,merchant.id)).entries,0);
+  });
 
   await t.test('unlinked voice is not downloaded',async()=>{await enqueue('',{type:'audio',mediaId:'anything'});await worker.runOnce();assert.equal(downloads,0);assert.match(outgoing.at(-1).message,/Connect this number/);});
   await t.test('phone-bound one-time link token is consumed',async()=>{const token=await store.createLinkToken(user,phone);await enqueue(token.command);await worker.runOnce();assert.equal((await store.status(user)).linked,true);assert.equal((await query('SELECT * FROM whatsapp_link_tokens')).rowCount,0);});

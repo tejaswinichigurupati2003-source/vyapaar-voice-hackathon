@@ -6,6 +6,7 @@ import cookieParser from 'cookie-parser';
 import multer from 'multer';
 import {demoSessions,reserveDemoVoice} from './services/demo-sessions.js';
 import { parseIntent, describe, money, validateMutation } from './commands.js';
+import {summarizeToday,customerHistory} from './services/dashboard.js';
 
 const directory = path.dirname(fileURLToPath(import.meta.url));
 export function createDemoApp({basePath='',publicOrigin='',sessionDatabase,transcribe=null}={}) {
@@ -25,11 +26,17 @@ export function createDemoApp({basePath='',publicOrigin='',sessionDatabase,trans
   app.post('/api/auth/logout',(req,res)=>{req.closeDemo();res.clearCookie('vv_demo',{path:basePath||'/'});res.status(204).end();});
   app.get('/api/state',(req,res)=>{
     const {drafts,idempotency,...state} = req.demo;
-    res.json({...state,operations:state.operations.slice(0,8),audit:state.audit.slice(0,12)});
+    res.json({...state,today:summarizeToday(historyOperations(state)),operations:state.operations.slice(0,8),audit:state.audit.slice(0,12)});
+  });
+  const historyOperations=state=>state.operations.map(op=>({...op,intent:op.intent||state.audit.find(a=>a.created_at===op.created_at)?.detail?.intent}));
+  app.get('/api/customers/:id/history',(req,res)=>{
+    const customer=req.demo.customers.find(c=>c.id===req.params.id);
+    if(!customer)return res.status(404).json({error:'Customer not found.'});
+    res.json(customerHistory(customer,historyOperations(req.demo)));
   });
   app.post('/api/demo/reset',(req,res)=>{req.resetDemo();res.json({message:'Sample data restored.'});});
   const record = (state,intent,transcript,status) => {
-    const operation = {id:crypto.randomUUID(),type:intent.type,state:status,created_at:new Date().toISOString()};
+    const operation = {id:crypto.randomUUID(),type:intent.type,intent,state:status,created_at:new Date().toISOString()};
     state.operations.unshift(operation);
     state.audit.unshift({id:crypto.randomUUID(),action:status==='completed'?'operation_completed':'approval_requested',detail:{intent},created_at:operation.created_at});
     return operation;

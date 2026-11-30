@@ -154,3 +154,10 @@ New merchant accounts start without sample customers or inventory by default. Se
 ## Narrated product walkthrough
 
 The home page includes a 2 minute 10 second walkthrough at `/#walkthrough`. The downloadable H.264/AAC MP4 is in `public/media/vyapaar-voice-demo.mp4`, with progressive playback, burned-in English captions, a poster, and a text transcript. The voiceover is AI-generated with Sarvam. Website scenes are captures of the deployed application; the WhatsApp conversation and connection steps are clearly marked illustrations rather than recordings of a live WhatsApp exchange. All names, amounts, and confirmation codes in those illustrations are examples.
+
+
+## Dashboard and stock watch
+
+Both guest demos and real workspaces include Today at your shop: confirmed credit, payments received, expenses, and entry count for the current day in Asia/Kolkata. These totals use the full day of operations rather than the eight-entry activity preview. Refresh pulls in the latest entries, including those confirmed via WhatsApp.
+
+Stock watch flags products below 10 units, with separate out-of-stock styling. The guest demo offers a low-stock example that prepares a stock deduction; the user must still review and confirm it. Click a customer balance to see up to 50 recent confirmed credit/payment entries, running balances, and the balance preceding that history. Opening/sample balances are identified separately. Account history queries always require the signed-in merchant and customer ID.

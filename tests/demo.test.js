@@ -5,6 +5,21 @@ import express from 'express';
 import { createDemoApp } from '../demo-server.js';
 import { parseIntent, validateMutation } from '../commands.js';
 
+test('dashboard and customer history update after confirmation; stock example crosses the alert threshold',async t=>{
+  const request=await client(t);
+  const initial=(await request('/api/state')).data;assert.equal(initial.today.entries,0);
+  const draft=(await request('/api/interpret',{transcript:'Ramesh ko 500 udhaar diya'})).data;
+  assert.equal((await request('/api/state')).data.today.creditMinor,0);
+  await request('/api/confirm',{draftId:draft.draftId,idempotencyKey:crypto.randomUUID()});
+  const state=(await request('/api/state')).data;assert.equal(state.today.creditMinor,50000);assert.equal(state.today.entries,1);
+  const history=(await request('/api/customers/ramesh/history')).data;
+  assert.equal(history.entries.length,1);assert.equal(history.entries[0].balanceAfterMinor,550000);assert.equal(history.openingBalanceMinor,500000);
+  assert.equal((await request('/api/customers/missing/history')).status,404);
+  const stock=(await request('/api/interpret',{transcript:'Remove 12 blouses'})).data;
+  await request('/api/confirm',{draftId:stock.draftId,idempotencyKey:crypto.randomUUID()});
+  assert.equal((await request('/api/state')).data.products.find(p=>p.name==='Blouse').stock,6);
+});
+
 test('guest demo serves the microphone module imported by its app script',async t=>{
   const app=express();app.use('/demo',createDemoApp({basePath:'/demo'}));
   const server=app.listen(0,'127.0.0.1');await new Promise(resolve=>server.once('listening',resolve));
