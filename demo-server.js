@@ -103,7 +103,7 @@ export function createDemoApp({basePath='',publicOrigin='',sessionDatabase,trans
     }catch(error){next(error);}
   });
   // Public guests can only fetch demo assets, never setup pages or account APIs.
-  for(const asset of ['styles.css','app.js'])app.get(`/${asset}`,(_req,res)=>res.sendFile(path.join(directory,'public',asset)));
+  for(const asset of ['styles.css','app.js','voice-recorder.js'])app.get(`/${asset}`,(_req,res)=>res.sendFile(path.join(directory,'public',asset)));
   app.use((_req,res)=>res.status(404).json({error:'This route is not available in the demo.'}));
   app.use((error,_req,res,_next)=>res.status(error.status||500).json({error:error.status===400?'Invalid JSON.':'The request could not be processed.'}));
   return app;

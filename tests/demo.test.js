@@ -5,6 +5,18 @@ import express from 'express';
 import { createDemoApp } from '../demo-server.js';
 import { parseIntent, validateMutation } from '../commands.js';
 
+test('guest demo serves the microphone module imported by its app script',async t=>{
+  const app=express();app.use('/demo',createDemoApp({basePath:'/demo'}));
+  const server=app.listen(0,'127.0.0.1');await new Promise(resolve=>server.once('listening',resolve));
+  t.after(()=>new Promise(resolve=>server.close(resolve)));
+  const base=`http://127.0.0.1:${server.address().port}/demo/`;
+  const script=await(await fetch(base+'app.js')).text();
+  const modulePath=script.match(/from ['"](.\/voice-recorder.js)['"]/)[1];
+  const response=await fetch(new URL(modulePath,base+'app.js'));
+  assert.equal(response.status,200);assert.match(response.headers.get('content-type'),/javascript/);
+  assert.match(await response.text(),/export function createVoiceRecorder/);
+});
+
 async function client(t) {
   const server=createDemoApp().listen(0,'127.0.0.1');
   await new Promise(resolve=>server.once('listening',resolve));
