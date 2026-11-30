@@ -1,178 +1,210 @@
+<div align="center">
+
 # Vyapaar Voice
 
-A mobile-friendly business workspace for recording udhaar, repayments, expenses, sales, and stock changes. This folder is a separate working copy of the supplied hackathon ZIP. The original ZIP is unchanged. The ZIP’s private `.env` was deliberately excluded.
+### Your business, in your words.
 
-## Hackathon judging: start with one command
+A voice-first workspace for Indian shopkeepers to track customer credit, payments, expenses, and stock—with a review before every change.
 
-From a fresh public GitHub clone, with Docker Engine and Docker Compose installed:
+[**Try the live demo**](https://vyapaar-voice-hackathon.vercel.app/demo/) · [**Watch the 2-minute walkthrough**](https://vyapaar-voice-hackathon.vercel.app/#walkthrough) · [**Start your workspace**](https://vyapaar-voice-hackathon.vercel.app/workspace)
+
+[![Vyapaar Voice walkthrough](public/media/demo-poster.jpg)](https://vyapaar-voice-hackathon.vercel.app/#walkthrough)
+
+**Node.js 22 · Express · PostgreSQL · Twilio · Sarvam · OpenRouter**
+
+</div>
+
+## What it does
+
+Say or type **“Ramesh ko 500 udhaar diya.”** Vyapaar Voice prepares the entry, asks you to review it, and updates the ledger only after you confirm.
+
+| Feature | What you can do |
+| --- | --- |
+| Voice and text commands | Record a short command or type in English/Hinglish. |
+| Review before recording | Check the interpretation and explicitly confirm ordinary ledger changes. |
+| Today at your shop | See confirmed credit, payments, expenses, and entry counts for the day in India time. |
+| Customer ledgers | Select a customer for recent credit/payment history and running balances. |
+| Stock watch | See alerts below 10 units and separate out-of-stock indicators. |
+| WhatsApp voice notes | Link a personal number to a separate Twilio test bot, then review and confirm commands in chat. |
+| Guest and real workspaces | Explore an isolated demo or create an account for persistent business records. |
+
+## Start with Docker — no keys required
+
+**Requirements:** Docker Engine/Desktop and Docker Compose v2.
 
 ```sh
+git clone https://github.com/tejaswinichigurupati2003-source/vyapaar-voice-hackathon.git
+cd vyapaar-voice-hackathon
 docker compose up --build
 ```
 
-Open **http://localhost:3000**. This serves the real welcome screen, its interactive guest demo, and account workspaces. No `.env` file, API keys, cloud database, or manual migrations are required. Compose builds the app, starts its bundled PostgreSQL database, waits for database health, and automatically applies migrations before exposing the app on port 3000. Customer accounts and records persist in a named Docker volume.
+Open **http://localhost:3000**.
 
-Text commands, confirmation, the daily dashboard, customer histories, and stock alerts work without keys. Voice displays an unavailable message until a speech provider is configured; WhatsApp is disabled by default. The bundled `change-me` database password is only a local setup value, and PostgreSQL is not exposed as a host port. `.dockerignore` excludes local credentials and environment files from the image. `.env.example` documents optional manual configuration.
+Compose builds the app, starts PostgreSQL, waits for database health, and applies all pending migrations automatically. **No `.env` file, cloud database, API keys, or registration is needed to open the guest demo.** The mapped port serves the application's welcome screen.
 
-Stop with `docker compose down`. This preserves the database volume. Docker verification on the development machine is limited because Docker is not installed; migration and server startup are checked separately against a fresh database without an environment file or API keys.
+- **Without keys:** text commands, review/confirmation, account creation, ledgers, dashboards, and stock alerts work. Voice shows an unavailable message; WhatsApp is disabled.
+- **Persistence:** account records and container guest sessions use PostgreSQL in a named Docker volume.
+- **Stop:** `docker compose down` preserves the database volume.
+- **Credentials:** `.dockerignore` excludes private environment files, `.local/`, and deployment credentials. The bundled database password is a local setup value; its port is not published to the host.
 
-## Try it now — no accounts or API keys
+> Verification: migrations and server startup were tested against a fresh database without an environment file or provider keys. The full Docker build/run has not been executed on the development machine because Docker is not installed there.
 
-Requires Node.js 20 or newer. Dependencies from the supplied archive are included in this local copy.
+## A quick judging walkthrough
 
-Double-click **START-DEMO.cmd**, or open a terminal in this folder and run:
+1. Open **Try the interactive demo**. Sample balances and inventory are ready immediately.
+2. Choose **Record udhaar**, or type `Ramesh ko 500 udhaar diya`.
+3. Select **Review command**. Check the customer and amount.
+4. Select **Confirm and record**. Ramesh's balance and today's totals update.
+5. Select Ramesh under **Customer balances** to inspect the transaction history.
+6. Choose **Try a low-stock example**, review the prepared stock deduction, and confirm it to see an alert appear.
+7. Use **Reset sample data** to start again, or **Use your own data** to create a business workspace.
 
-```powershell
+**Voice on the hosted app:** tap the microphone, allow access, speak, then tap again to stop. The transcript appears after processing. Website recordings stop at 20 seconds. Speech availability depends on provider setup and demo quotas.
+
+### Commands to try
+
+| Command | Result |
+| --- | --- |
+| `Ramesh ko 500 udhaar diya` | Prepare ₹500 of customer credit. |
+| `Sita se 1000 payment received` | Prepare a repayment against Sita's outstanding balance. |
+| `700 auto expense` | Prepare a ₹700 expense. |
+| `Ramesh ka balance kitna hai` | Read a customer balance. |
+| `Show shirt stock` | Read inventory. |
+| `Remove 2 shirts from stock` | Prepare a stock deduction. |
+| `Sold 3 blouses for 900` | Prepare a sale and reduce the specified stock. |
+| `Anita ko 200 udhaar diya` | Create the named customer when the credit is confirmed. |
+
+The fallback parser supports a bounded English/Hinglish vocabulary and whole-rupee amounts. It rejects invalid numbers, ambiguous amounts, overpayments, and insufficient stock. Refunds, transfers, bank changes, and similar requests remain pending; this prototype does not move money or implement their approval workflow.
+
+## How it works
+
+```mermaid
+flowchart LR
+    Web[Website: voice or text] --> Review[Interpret and validate]
+    WA[WhatsApp voice note or text] --> Twilio[Twilio webhook and queue]
+    Twilio --> Speech[Sarvam transcription]
+    Speech --> Review
+    Review --> Confirm[Merchant reviews and confirms]
+    Confirm --> DB[(PostgreSQL ledger)]
+    DB --> Dashboard[Balances, history and stock alerts]
+    DB --> Reply[WhatsApp text and optional voice reply]
+```
+
+The authenticated app can use OpenRouter for structured intent extraction. The guest demo uses the deterministic parser. Provider failure does not bypass validation or confirmation. The web app and linked WhatsApp account use the same business services and merchant-scoped records.
+
+### WhatsApp setup
+
+WhatsApp integration uses a **separate Twilio sandbox bot**. You keep your personal WhatsApp account unchanged. This is asynchronous messaging, not WhatsApp calling.
+
+1. Activate a Twilio WhatsApp sandbox and join it from your phone.
+2. Configure Twilio and speech credentials server-side using `.env.example` as a guide.
+3. Set `WHATSAPP_ENABLED=true` and your public HTTPS `PUBLIC_BASE_URL`.
+4. Set Twilio's incoming-message webhook to `https://YOUR-HOST/webhooks/twilio/whatsapp`, using **HTTP POST**.
+5. Sign in to your workspace. Enter your phone number, consent, and generate a one-time link command.
+6. Send that exact `LINK ...` command to the bot from the specified number.
+7. Send a short voice note or text command. For changes, reply with `CONFIRM` and the exact code returned by the bot within five minutes.
+
+Link commands expire after ten minutes. A generic “yes” does not confirm an entry. Send **STOP**, or disconnect in the workspace, to revoke the link. Run `npm run whatsapp:worker` for a standalone worker; Vercel also processes queued work after webhook requests.
+
+## Run locally without Docker
+
+Use **Node.js 22**. Install dependencies from the lockfile:
+
+```sh
+npm ci
+```
+
+**Guest demo only — no database or keys:**
+
+```sh
 npm run demo
 ```
 
-Open **http://127.0.0.1:3000**. If dependencies are missing after copying the project elsewhere, run `npm install` first.
+Open **http://127.0.0.1:3000**. This lightweight mode serves the demo directly and holds sample data in memory until the process restarts. It does not provide authenticated account workspaces. Windows users can also run `START-DEMO.cmd` after installing dependencies.
 
-The demo is bound to your computer’s loopback address. Each browser cookie gets an isolated sample workspace. No registration, PostgreSQL instance, paid API, or WhatsApp account is needed. **Sample data is held in memory and disappears when the server restarts.** Use the reset button to restore the sample workspace. Refreshing the page retains data while the same server and browser session remain active.
+**Full app with persistent accounts:**
 
-Try these commands in the text box:
-
-- `Ramesh ko 500 udhaar diya`
-- `Sita se 1000 payment received`
-- `700 auto expense`
-- `Ramesh ka balance kitna hai`
-- `Show shirt stock`
-- `Remove 2 shirts from stock`
-- `Sold 3 blouses for 900`
-- `Anita ko 200 udhaar diya`
-- `Ramesh ko 2000 refund kar do`
-
-Select **Review command**, check the interpreted details, then **Confirm and record**. Read-only queries answer directly. Refunds and similar requests create pending records; this app does not move money or provide a separate approval interface.
-
-Audio capture is enabled in the hosted demo when the server-side speech key is configured. Clips stop after 20 seconds, are limited to 3 MB, and require browser microphone permission. Typed commands use a deliberately limited English/Hinglish parser. It rejects negative values, decimal amounts, ambiguous multiple amounts, and oversized numbers rather than silently truncating them. Commands are entered in whole rupees; stored balances use paise. This is a hackathon prototype, not an accounting-grade ledger.
-
-## Hackathon judges: no login required
-
-The connected server now opens a public welcome page at /. Its main action launches /demo/ immediately, without registration or provider keys. Each browser gets isolated sample balances, stock, and entries. Guests can review and confirm commands, reset their workspace, and inspect an explicitly illustrative WhatsApp conversation. Demo voice uses the configured server-side speech provider with usage limits (five clips per visitor per day and fifty total per day). The WhatsApp preview sends no real messages.
-
-Use /workspace for the authenticated merchant app. Its sign-in screen also includes a prominent Try the interactive demo link. The restricted public tunnel exposes the welcome page and the demo only; connected account APIs and the credential setup page remain private.
-
-A Cloudflare quick-tunnel link is a temporary preview: the computer and tunnel must stay running, and the URL can change after a restart. Use stable hosting before submitting a permanent judging URL.
-
-## What was built in this pass
-
-- Responsive workspace with balance and inventory summaries, sample commands, customer cards, activity history, and a sample-data reset.
-- An independent, immediately runnable local demo with shared parsing and mutation validation.
-- Server-owned confirmation drafts: the confirmed amount and operation come from the stored draft, not browser-supplied intent fields. Drafts expire after five minutes and are single-use.
-- Stable retry keys in the browser and idempotent confirmations; the PostgreSQL path also serializes concurrent retries and customer creation.
-- Validation for supported mutation types, positive amounts/quantities, available stock, and repayments exceeding outstanding balances.
-- Stale confirmations are cleared when the transcript changes. Recording handles release during microphone permission, actual recorder MIME types, keyboard control, and stopped microphone tracks.
-- 26 automated tests covering the demo, Twilio signatures, speech adapters, and PostgreSQL-backed WhatsApp workflow.
-
-## Run with persistent PostgreSQL and voice
-
-Stop the demo first if using the same port.
-
-```powershell
-Copy-Item .env.example .env
-# Edit .env with your own database URL and provider keys.
+```sh
 npm run db:local
-# Use the local database connection created by that command, or your own PostgreSQL.
+```
+
+Keep that terminal running. On first use, this helper creates `.env` with the bundled database connection on port 55432. If `.env` already exists, it preserves it; make sure `DATABASE_URL` points to the database you intend to use. In a second terminal:
+
+```sh
 npm run migrate
 npm start
 ```
 
-Docker is optional if you already have PostgreSQL elsewhere. The migration runner applies every pending SQL file in the migrations directory. Run migrations before using this version of the connected server. Open http://localhost:3000 and register your merchant account. The database and each merchant’s records are separated by authenticated server-side tenant filters.
+Open the URL printed in the terminal; the local database helper defaults to port **3100**. Alternatively, copy `.env.example` to `.env` and supply your own PostgreSQL connection.
 
-- `DATABASE_URL` is required for `npm start`, not for `npm run demo`.
-- `GROQ_API_KEY` enables audio transcription. Without it, type commands.
-- `OPENROUTER_API_KEY` enables structured AI intent extraction; otherwise the shared parser runs. Set `OPENROUTER_MODEL` to a model available in your account. The supplied default model was retained and has not been live-verified in this build.
-- Provider keys stay on the server. Use HTTPS when hosting to enable microphone access outside localhost.
+### Environment settings
 
-The connected path uses the existing Groq and OpenRouter integrations. No live provider calls, real merchant data, or existing credentials were used for development. A project-local PostgreSQL instance is available through npm run db:local. All five migrations and the WhatsApp workflow have now been integration-tested in an isolated PostgreSQL schema. Live speech and WhatsApp verification still require the configured accounts.
+| Setting | Purpose | Needed for key-free judging? |
+| --- | --- | --- |
+| `DATABASE_URL` | Persistent PostgreSQL storage | Supplied by Compose. |
+| `PORT`, `HOST` | Server address | Supplied by Compose. |
+| `SARVAM_API_KEY` | Speech transcription and optional spoken replies | No. |
+| `OPENROUTER_API_KEY`, `OPENROUTER_MODEL` | Optional structured intent extraction | No. |
+| `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_WHATSAPP_FROM` | WhatsApp transport | No. |
+| `WHATSAPP_ENABLED`, `PUBLIC_BASE_URL` | Enable webhooks and public callback origin | No. |
+| `CRON_SECRET` | Protect the hosted recovery job | Hosted deployment only. |
 
-## Tests
+See [`.env.example`](.env.example) for speech model/provider settings and optional alternatives. Keys stay on the server and must not be committed. Docker Compose deliberately uses its own key-free environment rather than loading local provider secrets into the image.
 
-```powershell
+## Tests and verification
+
+```sh
 npm test
 ```
 
-The suite covers review without writes, stored confirmation details, concurrent retry handling, consumed drafts, balance/stock lookups, high-risk blocking, insufficient inventory, overpayments, session isolation, reset, successful ordinary operations, and invalid numeric inputs. Tests need permission to open and connect to localhost ports.
+**38 tests passed** in the last full run, covering:
 
-## WhatsApp: Twilio + Sarvam
+- Review without writes, confirmation expiry, retries, and duplicate protection.
+- Invalid input, stock limits, overpayment checks, and guest-session isolation.
+- Microphone permission handling, tap-to-record, empty recordings, and transcription failures.
+- India-time daily totals, customer running balances, and merchant isolation.
+- Twilio signatures, link tokens, queue retries, signed media, and STOP/disconnect.
 
-The selected transport is Twilio's trial WhatsApp environment. Your personal WhatsApp stays unchanged and messages a separate test bot number. Meta Cloud API transport is retained as an alternative.
+SQL tests use the project-local database when available, or `WHATSAPP_TEST_DATABASE_URL`. They create and remove a random isolated schema. Without a configured test database, the SQL workflow test is skipped. Provider tests use mocks; synthetic speech transcription has also been checked against the deployed endpoint. An illustrated WhatsApp sequence is not evidence of a completed live phone round trip.
 
-Implemented: official Twilio signature verification, durable inbound queue, duplicate protection, retries and leases, phone-bound one-time linking with consent, exact confirmation codes, shared ledger services, Sarvam transcription and Ogg/Opus replies, signed audio links, delivery checkpoints, and STOP/disconnect handling. The 26-test suite covers the demo, provider adapters, and the actual PostgreSQL workflow.
+## Demo video
 
-### Startup
+[**Watch the narrated walkthrough**](https://vyapaar-voice-hackathon.vercel.app/#walkthrough) · [MP4](public/media/vyapaar-voice-demo.mp4) · [Transcript](public/media/demo-transcript.txt)
 
-Run these in separate terminals in this project folder as needed:
+The video runs **2 minutes 10 seconds**, with AI-generated narration and on-screen captions. It combines real website captures with clearly marked illustrative WhatsApp scenes. The microphone control has since changed to **tap to start / tap to stop**, and the dashboard/history/stock-alert features were added after filming.
 
-1. `npm run db:local` — optional PostgreSQL on port 55432. Preserves existing .env and its database URL.
-2. `npm run migrate` — applies all five migrations to the configured database.
-3. `npm run setup:local` — private credential page at http://127.0.0.1:3101.
-4. `node scripts/whatsapp-tunnel.js` — Windows x64 helper downloads Cloudflare's official client, publishes the restricted bridge, and saves the temporary HTTPS origin to .env.
-5. `npm start` — connected app at the PORT in .env, currently http://127.0.0.1:3100.
-6. `npm run whatsapp:worker` — start one worker for the trial's rate limit.
+## Deploying on Vercel
 
-Restart the app and worker after changing configuration. Keep the tunnel running. Its URL changes on restart, requiring an update in Twilio's **Receive a message → Auto-reply settings → Custom → Webhook URL**, using `https://YOUR-TUNNEL/webhooks/twilio/whatsapp` and **HTTP POST**.
+The existing deployment uses Node.js 22, Express, and Neon PostgreSQL. Configure environment variables in Vercel, apply migrations, and point the Twilio webhook at the stable production domain. Guest sessions and voice quotas are stored in PostgreSQL so they survive requests reaching different server instances.
 
-The public tunnel allows the judge welcome page, isolated guest demo, signed webhooks, and token-protected audio downloads. It does not publish connected workspaces or the credential page. Private credentials and local database files are ignored by Git.
+Webhooks persist messages before acknowledging them and use `waitUntil` for processing. A protected daily cron recovers queued work and expires old records. Retries beyond the function time limit wait for a later invocation or standalone worker. API acceptance is not proof of delivery, and a remote reply can be duplicated after a crash even though the ledger mutation is protected against retries.
 
-### Credentials
+## Project map
 
-- Twilio Account SID, existing Auth Token, and the exact sandbox sender shown in your account.
-- PUBLIC_BASE_URL: generated by the tunnel helper.
-- SARVAM_API_KEY: enables Sarvam speech-to-text and, when WHATSAPP_TTS_ENABLED=true, spoken replies.
-- Gemini is optional. The existing AI intent path uses OPENROUTER_API_KEY and OPENROUTER_MODEL; a direct Gemini API key is not currently used. Basic English/Hinglish commands work without an LLM key.
-- Groq STT and OpenAI TTS remain optional alternatives selected through speech-provider settings.
+```text
+public/                 Browser UI, microphone controller, styles and demo video
+views/                  Welcome page and business workspace
+services/               Ledger, dashboard, speech and session services
+integrations/whatsapp/  Twilio/Meta adapters, linking, queue and message processing
+migrations/             Five ordered PostgreSQL migrations
+scripts/                Migration, worker and local setup utilities
+tests/                  Dashboard, demo, microphone and WhatsApp tests
+commands.js             Shared fallback parser and validation
+server.js               Authenticated app and hosted demo entry point
+demo-server.js          Standalone demo and guest router
+Dockerfile              Node.js app image
+docker-compose.yml      App on port 3000 plus private PostgreSQL
+```
 
-Bolna and Vaani are not needed for this selected voice-note implementation. This is asynchronous messaging, not live WhatsApp calling.
+## Troubleshooting
 
-### Link and test
+| Symptom | What to check |
+| --- | --- |
+| `Cannot GET /` at localhost | Another or older server may own that port. Check the URL printed by this app. With Compose, inspect `docker compose ps` and `docker compose logs app`. |
+| Port 3000 is already in use | Stop the conflicting process you recognize, or use another port for a local Node run: PowerShell `$env:PORT=3007; npm start`; macOS/Linux `PORT=3007 npm start`. Docker's default mapping remains 3000. |
+| Microphone does nothing | Refresh, allow browser microphone access, tap once to start, then tap again to stop. Remote microphone access requires HTTPS. |
+| Voice is unavailable | Expected in key-free local judging. Use text commands or configure a speech provider. |
+| Database connection fails | With Compose, inspect database health/logs. For manual startup, check `DATABASE_URL` and run migrations. |
+| WhatsApp commands are rejected | Join the sandbox, link the same number in your signed-in workspace, and use the exact confirmation code. |
 
-Sign into the connected app, find **Connect your personal WhatsApp**, enter your number with country code, accept the consent checkbox, and generate a one-time code. Send the exact LINK command from that number to the Twilio bot. The code expires in 10 minutes and is bound to the number entered. Only owners and managers can link.
-
-Try `Ramesh ka balance kitna hai` or `Ramesh ko 500 udhaar diya`. For writes, review the result and reply with the exact `CONFIRM` code within five minutes. A generic yes never records an entry. Refunds and transfers remain pending. Send STOP to revoke the connection.
-
-### Verification and limits
-
-All five migrations and the queue/link/confirmation/retry/media workflow have been exercised against real PostgreSQL. Provider tests use mocks and do not send messages. Live voice verification still requires a valid speech key, linked merchant workspace, and a phone round trip. The test suite uses the local database described in .local/database.json when present, otherwise an explicit WHATSAPP_TEST_DATABASE_URL; keep that local DB running for SQL tests. It creates a random isolated schema and removes only that schema afterward.
-
-The business operation and reply checkpoint commit together. Remote replies are at-least-once: a crash after Twilio accepts a send but before its ID is saved can duplicate the reply, but cannot repeat the ledger operation. Retries are bounded; trial limits, speech credits, and provider outages can prevent delivery. Receipts are recorded separately; API acceptance is not proof of delivery.
-
-Keep clips short (one command, ideally under 30 seconds). The configured STT mode returns transliterated text for the existing parser. The initial reply language is en-IN; native-script localization remains a refinement for better Hindi/regional voice quality.
-
-## Files
-
-- `public/`: web interface and browser behavior.
-- `commands.js`: shared deterministic parsing, descriptions, and mutation contracts.
-- `demo-server.js`: isolated in-memory demo server.
-- `server.js`: existing authenticated PostgreSQL backend, now using confirmation drafts.
-- `intent-ai.js`: schema-constrained OpenRouter intent extraction.
-- `migrations/`: schema and confirmation-draft migration.
-- `tests/demo.test.js`: automated demo workflow and parser tests.
-- `START-DEMO.cmd`: Windows launch shortcut.
-
-Before production, further work is needed on accounting invariants, identity recovery/MFA, roles, rate limits, retention, monitoring, and a real approval workflow. Neither the demo nor the existing financial model should be treated as production banking software.
-
-## Deploy on Vercel
-
-The Express app exports a serverless entry point and uses Neon-backed guest sessions, so demo data and confirmations survive requests reaching different instances. Vercel environment variables hold provider keys and DATABASE_URL; no private .env files are committed or deployed. The Vercel project uses Node.js 22 and a five-minute function limit.
-
-Incoming WhatsApp webhooks persist the job before acknowledging it, then use Vercel waitUntil to process queued work. A protected daily cron is a recovery sweep for stuck work and expires old demo/media records. Retries that exceed the function time window remain in the database for a later invocation or the standalone worker. This is a hackathon implementation, not a guarantee of immediate recovery during long provider outages.
-
-Required production settings: DATABASE_URL, WHATSAPP_PROVIDER, WHATSAPP_ENABLED, TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN, TWILIO_WHATSAPP_FROM, SARVAM_API_KEY, SPEECH_STT_PROVIDER, SPEECH_TTS_PROVIDER, WHATSAPP_TTS_ENABLED, and CRON_SECRET. OPENROUTER_API_KEY and OPENROUTER_MODEL enable optional Gemini interpretation. PUBLIC_BASE_URL must be the production HTTPS origin; VERCEL_PROJECT_PRODUCTION_URL takes precedence on Vercel. Update the Twilio callback to the stable production URL after deployment.
-
-## Demo and real workspace entry points
-
-The public home page offers Try the interactive demo as the primary action and Start your workspace as the second action. Sign in opens /workspace?mode=signin. Guest demos also include Use your own data, which opens account creation for a persistent, tenant-isolated workspace.
-
-New merchant accounts start without sample customers or inventory by default. Select the optional starter-data checkbox during registration to prefill examples. Confirmed credit commands create explicitly named new customers in the signed-in merchant’s own workspace. The guest demo keeps its own isolated sample records.
-
-## Narrated product walkthrough
-
-The home page includes a 2 minute 10 second walkthrough at `/#walkthrough`. The downloadable H.264/AAC MP4 is in `public/media/vyapaar-voice-demo.mp4`, with progressive playback, burned-in English captions, a poster, and a text transcript. The voiceover is AI-generated with Sarvam. Website scenes are captures of the deployed application; the WhatsApp conversation and connection steps are clearly marked illustrations rather than recordings of a live WhatsApp exchange. All names, amounts, and confirmation codes in those illustrations are examples.
-
-
-## Dashboard and stock watch
-
-Both guest demos and real workspaces include Today at your shop: confirmed credit, payments received, expenses, and entry count for the current day in Asia/Kolkata. These totals use the full day of operations rather than the eight-entry activity preview. Refresh pulls in the latest entries, including those confirmed via WhatsApp.
-
-Stock watch flags products below 10 units, with separate out-of-stock styling. The guest demo offers a low-stock example that prepares a stock deduction; the user must still review and confirm it. Click a customer balance to see up to 50 recent confirmed credit/payment entries, running balances, and the balance preceding that history. Opening/sample balances are identified separately. Account history queries always require the signed-in merchant and customer ID.
+This is a hackathon prototype. Production use needs further accounting validation, account recovery, access controls, monitoring, and operational hardening.
