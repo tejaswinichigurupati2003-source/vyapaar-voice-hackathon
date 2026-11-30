@@ -89,7 +89,15 @@ export function createDemoApp({basePath='',publicOrigin='',sessionDatabase,trans
     try {
       const {readFile}=await import('node:fs/promises');
       let html=await readFile(path.join(directory,'views','workspace.html'),'utf8');
-      html=html.replace('class="auth-screen"','class="auth-screen hidden"').replace('href="/styles.css"',`href="${basePath}/styles.css"`).replace('src="/app.js"',`src="${basePath}/app.js"`);
+      html=html.replace('<body>','<body data-mode="guest">')
+        .replace('class="auth-screen"','class="auth-screen hidden" hidden inert')
+        .replace('<section id="whatsappCard" class="whatsapp-card">','<section id="whatsappCard" class="whatsapp-card" hidden inert>')
+        .replace('>Checking setup</span>','>Guest demo</span>')
+        .replace('class="demo-banner hidden"','class="demo-banner"')
+        .replace('>Business workspace</span>','>Guest demo</span>')
+        .replace('id="logoutButton" class="link-button"','id="logoutButton" class="link-button" hidden inert')
+        .replace('href="/styles.css"',`href="${basePath}/styles.css"`)
+        .replace('src="/app.js"',`src="${basePath}/app.js"`);
       res.set('Cache-Control','no-store').type('html').send(html);
     }catch(error){next(error);}
   });

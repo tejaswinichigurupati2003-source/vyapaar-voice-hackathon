@@ -102,7 +102,10 @@ test('mounted judge demo works without login and isolates two visitors',async t=
   t.after(()=>new Promise(resolve=>server.close(resolve)));
   const base=`http://127.0.0.1:${server.address().port}/demo`;
   const page=await fetch(base+'/');assert.equal(page.status,200);
-  const html=await page.text();assert.match(html,/auth-screen hidden/);assert.match(html,/src="\/demo\/app.js"/);
+  const html=await page.text();assert.match(html,/auth-screen hidden" hidden inert/);assert.match(html,/src="\/demo\/app.js"/);
+  assert.match(html,/<body data-mode="guest">/);
+  assert.match(html,/<section id="whatsappCard" class="whatsapp-card" hidden inert>/);
+  assert.doesNotMatch(html,/Checking setup/);
   assert.equal((await fetch(base+'/app.js')).status,200);
   const config=await fetch(base+'/api/config');assert.equal((await config.json()).demo,true);
   const first=await fetch(base+'/api/state'),cookie=first.headers.get('set-cookie').split(';')[0];
