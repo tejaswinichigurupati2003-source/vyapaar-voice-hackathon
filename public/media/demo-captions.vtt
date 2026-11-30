@@ -1,0 +1,103 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:03.654
+Meet Vyapaar Voice, a voice-first business workspace for Indian shopkeepers.
+
+00:00:03.654 --> 00:00:05.846
+A customer takes goods on credit.
+
+00:00:05.846 --> 00:00:12.424
+Instead of searching through a notebook, the shopkeeper says what happened, reviews the details, and records the entry.
+
+00:00:12.424 --> 00:00:14.251
+Here is the complete journey.
+
+00:00:15.583 --> 00:00:19.017
+On the home page, judges can open the interactive demo immediately.
+
+00:00:19.017 --> 00:00:23.075
+Start your workspace opens the real application, and returning merchants can sign in.
+
+00:00:23.075 --> 00:00:27.445
+The demo stays easy to reach, while real business data has its own workspace.
+
+00:00:28.750 --> 00:00:33.621
+In the live demo, we choose a simple command: Ramesh ko five hundred udhaar diya.
+
+00:00:33.621 --> 00:00:38.167
+You can type a command, or hold the microphone to transcribe a short recording.
+
+00:00:38.167 --> 00:00:40.441
+Review the transcript, then select Review command.
+
+00:00:41.750 --> 00:00:45.565
+The app asks whether to record five hundred rupees of credit for Ramesh.
+
+00:00:45.565 --> 00:00:47.326
+It waits for an explicit confirmation.
+
+00:00:47.326 --> 00:00:53.782
+After we confirm, the entry appears in recent activity, and Ramesh's balance increases from five thousand to five thousand five hundred rupees.
+
+00:00:55.083 --> 00:00:56.617
+Ready for your own records?
+
+00:00:56.617 --> 00:00:59.685
+Choose Use your own data and create your business workspace.
+
+00:00:59.685 --> 00:01:03.980
+New accounts start empty, with sample customers and stock available as an optional choice.
+
+00:01:03.980 --> 00:01:07.969
+Confirmed entries are saved to the business account rather than the guest demo.
+
+00:01:09.292 --> 00:01:12.382
+The WhatsApp path uses a separate Twilio sandbox bot.
+
+00:01:12.382 --> 00:01:14.442
+Your personal WhatsApp account stays unchanged.
+
+00:01:14.442 --> 00:01:20.966
+Join the sandbox, then generate a one-time link command from your signed-in workspace and send it to the bot.
+
+00:01:20.966 --> 00:01:23.713
+This illustrated sequence shows the intended connected experience.
+
+00:01:25.042 --> 00:01:28.581
+The shopkeeper sends a voice note with the same credit command.
+
+00:01:28.581 --> 00:01:31.799
+The bot returns what it heard and asks for confirmation.
+
+00:01:31.799 --> 00:01:35.339
+Reply with CONFIRM and the exact code shown in that message.
+
+00:01:35.339 --> 00:01:37.269
+Only then is the entry saved.
+
+00:01:37.269 --> 00:01:40.487
+When enabled, an AI-generated voice reply accompanies the text response.
+
+00:01:41.792 --> 00:01:46.038
+In a connected business workspace, confirmed WhatsApp entries use the same ledger as the website.
+
+00:01:46.038 --> 00:01:49.151
+Refresh the dashboard to see the updated customer balance and activity.
+
+00:01:49.151 --> 00:01:53.397
+You can also ask for a balance or stock level without creating a new entry.
+
+00:01:54.708 --> 00:01:56.012
+Twilio connects WhatsApp.
+
+00:01:56.012 --> 00:01:57.315
+Sarvam handles speech.
+
+00:01:57.315 --> 00:02:02.528
+The business service interprets and validates commands, and Postgres stores confirmed records.
+
+00:02:02.528 --> 00:02:06.438
+Explore the interactive demo, then start your own workspace.
+
+00:02:06.438 --> 00:02:09.044
+Vyapaar Voice: less typing, more business.

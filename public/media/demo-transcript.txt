@@ -1,0 +1,29 @@
+VYAPAAR VOICE — PRODUCT WALKTHROUGH
+AI-generated narration. Real website captures; illustrated WhatsApp sequence.
+
+MEET VYAPAAR VOICE
+Meet Vyapaar Voice, a voice-first business workspace for Indian shopkeepers. A customer takes goods on credit. Instead of searching through a notebook, the shopkeeper says what happened, reviews the details, and records the entry. Here is the complete journey.
+
+01 / CHOOSE YOUR PATH
+On the home page, judges can open the interactive demo immediately. Start your workspace opens the real application, and returning merchants can sign in. The demo stays easy to reach, while real business data has its own workspace.
+
+02 / SPEAK OR TYPE
+In the live demo, we choose a simple command: Ramesh ko five hundred udhaar diya. You can type a command, or hold the microphone to transcribe a short recording. Review the transcript, then select Review command.
+
+03 / REVIEW, THEN CONFIRM
+The app asks whether to record five hundred rupees of credit for Ramesh. It waits for an explicit confirmation. After we confirm, the entry appears in recent activity, and Ramesh's balance increases from five thousand to five thousand five hundred rupees.
+
+04 / USE YOUR OWN DATA
+Ready for your own records? Choose Use your own data and create your business workspace. New accounts start empty, with sample customers and stock available as an optional choice. Confirmed entries are saved to the business account rather than the guest demo.
+
+05 / CONNECT WHATSAPP
+The WhatsApp path uses a separate Twilio sandbox bot. Your personal WhatsApp account stays unchanged. Join the sandbox, then generate a one-time link command from your signed-in workspace and send it to the bot. This illustrated sequence shows the intended connected experience.
+
+06 / VOICE NOTE TO LEDGER
+The shopkeeper sends a voice note with the same credit command. The bot returns what it heard and asks for confirmation. Reply with CONFIRM and the exact code shown in that message. Only then is the entry saved. When enabled, an AI-generated voice reply accompanies the text response.
+
+07 / ONE BUSINESS RECORD
+In a connected business workspace, confirmed WhatsApp entries use the same ledger as the website. Refresh the dashboard to see the updated customer balance and activity. You can also ask for a balance or stock level without creating a new entry.
+
+BUILT FOR EVERYDAY BUSINESS
+Twilio connects WhatsApp. Sarvam handles speech. The business service interprets and validates commands, and Postgres stores confirmed records. Explore the interactive demo, then start your own workspace. Vyapaar Voice: less typing, more business.

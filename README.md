@@ -150,3 +150,7 @@ Required production settings: DATABASE_URL, WHATSAPP_PROVIDER, WHATSAPP_ENABLED,
 The public home page offers Try the interactive demo as the primary action and Start your workspace as the second action. Sign in opens /workspace?mode=signin. Guest demos also include Use your own data, which opens account creation for a persistent, tenant-isolated workspace.
 
 New merchant accounts start without sample customers or inventory by default. Select the optional starter-data checkbox during registration to prefill examples. Confirmed credit commands create explicitly named new customers in the signed-in merchant’s own workspace. The guest demo keeps its own isolated sample records.
+
+## Narrated product walkthrough
+
+The home page includes a 2 minute 10 second walkthrough at `/#walkthrough`. The downloadable H.264/AAC MP4 is in `public/media/vyapaar-voice-demo.mp4`, with progressive playback, burned-in English captions, a poster, and a text transcript. The voiceover is AI-generated with Sarvam. Website scenes are captures of the deployed application; the WhatsApp conversation and connection steps are clearly marked illustrations rather than recordings of a live WhatsApp exchange. All names, amounts, and confirmation codes in those illustrations are examples.
