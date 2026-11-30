@@ -92,6 +92,7 @@ export function createDemoApp({basePath='',publicOrigin='',sessionDatabase,trans
       html=html.replace('<body>','<body data-mode="guest">')
         .replace('class="auth-screen"','class="auth-screen hidden" hidden inert')
         .replace('<section id="whatsappCard" class="whatsapp-card">','<section id="whatsappCard" class="whatsapp-card" hidden inert>')
+        .replace('id="startWorkspaceLink" class="primary workspace-entry" href="/workspace" hidden','id="startWorkspaceLink" class="primary workspace-entry" href="/workspace"')
         .replace('>Checking setup</span>','>Guest demo</span>')
         .replace('class="demo-banner hidden"','class="demo-banner"')
         .replace('>Business workspace</span>','>Guest demo</span>')

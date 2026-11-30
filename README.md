@@ -48,7 +48,7 @@ A Cloudflare quick-tunnel link is a temporary preview: the computer and tunnel m
 - Stable retry keys in the browser and idempotent confirmations; the PostgreSQL path also serializes concurrent retries and customer creation.
 - Validation for supported mutation types, positive amounts/quantities, available stock, and repayments exceeding outstanding balances.
 - Stale confirmations are cleared when the transcript changes. Recording handles release during microphone permission, actual recorder MIME types, keyboard control, and stopped microphone tracks.
-- 25 automated tests covering the demo, Twilio signatures, speech adapters, and PostgreSQL-backed WhatsApp workflow.
+- 26 automated tests covering the demo, Twilio signatures, speech adapters, and PostgreSQL-backed WhatsApp workflow.
 
 ## Run with persistent PostgreSQL and voice
 
@@ -83,7 +83,7 @@ The suite covers review without writes, stored confirmation details, concurrent 
 
 The selected transport is Twilio's trial WhatsApp environment. Your personal WhatsApp stays unchanged and messages a separate test bot number. Meta Cloud API transport is retained as an alternative.
 
-Implemented: official Twilio signature verification, durable inbound queue, duplicate protection, retries and leases, phone-bound one-time linking with consent, exact confirmation codes, shared ledger services, Sarvam transcription and Ogg/Opus replies, signed audio links, delivery checkpoints, and STOP/disconnect handling. The 25-test suite covers the demo, provider adapters, and the actual PostgreSQL workflow.
+Implemented: official Twilio signature verification, durable inbound queue, duplicate protection, retries and leases, phone-bound one-time linking with consent, exact confirmation codes, shared ledger services, Sarvam transcription and Ogg/Opus replies, signed audio links, delivery checkpoints, and STOP/disconnect handling. The 26-test suite covers the demo, provider adapters, and the actual PostgreSQL workflow.
 
 ### Startup
 
@@ -144,3 +144,9 @@ The Express app exports a serverless entry point and uses Neon-backed guest sess
 Incoming WhatsApp webhooks persist the job before acknowledging it, then use Vercel waitUntil to process queued work. A protected daily cron is a recovery sweep for stuck work and expires old demo/media records. Retries that exceed the function time window remain in the database for a later invocation or the standalone worker. This is a hackathon implementation, not a guarantee of immediate recovery during long provider outages.
 
 Required production settings: DATABASE_URL, WHATSAPP_PROVIDER, WHATSAPP_ENABLED, TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN, TWILIO_WHATSAPP_FROM, SARVAM_API_KEY, SPEECH_STT_PROVIDER, SPEECH_TTS_PROVIDER, WHATSAPP_TTS_ENABLED, and CRON_SECRET. OPENROUTER_API_KEY and OPENROUTER_MODEL enable optional Gemini interpretation. PUBLIC_BASE_URL must be the production HTTPS origin; VERCEL_PROJECT_PRODUCTION_URL takes precedence on Vercel. Update the Twilio callback to the stable production URL after deployment.
+
+## Demo and real workspace entry points
+
+The public home page offers Try the interactive demo as the primary action and Start your workspace as the second action. Sign in opens /workspace?mode=signin. Guest demos also include Use your own data, which opens account creation for a persistent, tenant-isolated workspace.
+
+New merchant accounts start without sample customers or inventory by default. Select the optional starter-data checkbox during registration to prefill examples. Confirmed credit commands create explicitly named new customers in the signed-in merchant’s own workspace. The guest demo keeps its own isolated sample records.

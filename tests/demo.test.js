@@ -106,6 +106,7 @@ test('mounted judge demo works without login and isolates two visitors',async t=
   assert.match(html,/<body data-mode="guest">/);
   assert.match(html,/<section id="whatsappCard" class="whatsapp-card" hidden inert>/);
   assert.doesNotMatch(html,/Checking setup/);
+  assert.match(html,/id="startWorkspaceLink" class="primary workspace-entry" href="\/workspace">Use your own data<\/a>/);
   assert.equal((await fetch(base+'/app.js')).status,200);
   const config=await fetch(base+'/api/config');assert.equal((await config.json()).demo,true);
   const first=await fetch(base+'/api/state'),cookie=first.headers.get('set-cookie').split(';')[0];

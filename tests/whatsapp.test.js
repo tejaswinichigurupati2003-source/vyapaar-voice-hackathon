@@ -12,6 +12,8 @@ import {createWhatsAppProcessor} from '../integrations/whatsapp/processor.js';
 import {createTwilioRouter,createTwilioProviders} from '../integrations/whatsapp/twilio.js';
 import {createSpeechProviders} from '../services/speech.js';
 import {createDemoApp} from '../demo-server.js';
+import {seedStarterData} from '../services/onboarding.js';
+import {createBusinessService} from '../services/business.js';
 
 const root=path.resolve(import.meta.dirname,'..');
 const local=await fs.readFile(path.join(root,'.env'),'utf8').then(dotenv.parse).catch(()=>({}));
@@ -85,6 +87,24 @@ test('PostgreSQL WhatsApp workflow: queue, links, confirmation, retries and voic
   await t.test('expired confirmation and generic yes never execute',async()=>{await enqueue('700 expense');await worker.runOnce();const link=await store.lookup(phone);await query('UPDATE whatsapp_links SET pending=$1 WHERE phone=$2',[JSON.stringify({...link.pending,expiresAt:Date.now()-1}),phone]);await enqueue('yes');await worker.runOnce();assert.match(outgoing.at(-1).message,/exact code/);await enqueue(`CONFIRM ${link.pending.code}`);await worker.runOnce();assert.match(outgoing.at(-1).message,/expired/);assert.equal((await query("SELECT 1 FROM operations WHERE type='record_expense'")).rowCount,0);});
   await t.test('signed media URLs are token-protected and expire',async()=>{const media=await store.createMedia(ogg,'https://test.example'),parts=new URL(media).pathname.split('/');assert.deepEqual(await store.readMedia(parts[3],parts[4]),ogg);assert.equal(await store.readMedia(parts[3],'bad-token'),null);await query("UPDATE whatsapp_media SET expires_at=now()-interval '1 second'");assert.equal(await store.readMedia(parts[3],parts[4]),null);});
   await t.test('STOP revokes consent and future commands cannot read the ledger',async()=>{await enqueue('STOP');await worker.runOnce();assert.equal((await store.status(user)).linked,false);await enqueue('Ramesh ka balance kitna hai');await worker.runOnce();assert.match(outgoing.at(-1).message,/Connect this number/);});
+  await t.test('a fresh merchant starts empty and can record their own customer data',async()=>{
+    const merchant=(await query("INSERT INTO merchants(name) VALUES('Fresh shop') RETURNING id")).rows[0];
+    const owner=(await query("INSERT INTO users(merchant_id,email,display_name,password_hash,role) VALUES($1,'fresh@example.test','Fresh owner','unused','owner') RETURNING id",[merchant.id])).rows[0];
+    await transaction(c=>seedStarterData(c,merchant.id));
+    assert.equal((await query('SELECT 1 FROM customers WHERE merchant_id=$1',[merchant.id])).rowCount,0);
+    assert.equal((await query('SELECT 1 FROM products WHERE merchant_id=$1',[merchant.id])).rowCount,0);
+    const business=createBusinessService({query,transaction,extractIntent:async()=>null});
+    const freshUser={id:owner.id,merchantId:merchant.id,role:'owner'};
+    const draft=await business.interpret(freshUser,'Anita ko 250 udhaar diya');
+    await business.confirm(freshUser,{draftId:draft.draftId,idempotencyKey:crypto.randomUUID()});
+    const customer=(await query('SELECT name,balance_minor FROM customers WHERE merchant_id=$1',[merchant.id])).rows[0];
+    assert.equal(customer.name,'Anita');assert.equal(customer.balance_minor,'25000');
+    assert.equal((await business.interpret(user,'Anita ka balance kitna hai')).message,'Customer not found.');
+    const seeded=(await query("INSERT INTO merchants(name) VALUES('Starter shop') RETURNING id")).rows[0];
+    await transaction(c=>seedStarterData(c,seeded.id,true));
+    assert.equal((await query('SELECT 1 FROM customers WHERE merchant_id=$1',[seeded.id])).rowCount,2);
+    assert.equal((await query('SELECT 1 FROM products WHERE merchant_id=$1',[seeded.id])).rowCount,2);
+  });
   await t.test('demo survives a different server instance and voice has a durable quota',async()=>{
     let transcriptions=0;
     const options={basePath:'/demo',sessionDatabase:{query,transaction},transcribe:async()=>{transcriptions++;return'700 expense';}};
