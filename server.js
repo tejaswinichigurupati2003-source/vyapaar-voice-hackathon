@@ -74,6 +74,6 @@ app.post('/api/transcribe',auth,upload.single('audio'),async(req,res,next)=>{
 app.use((error,_req,res,_next)=>{console.error(error.name);res.status(error.status||500).json({error:error.status?error.message:'Unexpected server error.'});});
 export default app;
 if(!process.env.VERCEL&&process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url)) {
-  app.listen(process.env.PORT||3000,'127.0.0.1',()=>console.log(`Vyapaar Voice running on http://localhost:${process.env.PORT||3000}`));
+  app.listen(process.env.PORT||3000,process.env.HOST||'127.0.0.1',()=>console.log(`Vyapaar Voice running on http://localhost:${process.env.PORT||3000}`));
   process.on('SIGTERM',()=>pool.end());
 }

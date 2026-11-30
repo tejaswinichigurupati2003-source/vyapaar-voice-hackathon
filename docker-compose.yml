@@ -1,12 +1,32 @@
 services:
+  app:
+    build: .
+    ports:
+      - "3000:3000"
+    environment:
+      NODE_ENV: development
+      HOST: 0.0.0.0
+      PORT: 3000
+      DATABASE_URL: postgresql://vyapaar:change-me@postgres:5432/vyapaar_voice
+      # Local HTTP judging mode; the hosted Vercel app keeps production settings.
+      # Judging works without any paid service, account, or private .env file.
+      WHATSAPP_ENABLED: "false"
+      WHATSAPP_TTS_ENABLED: "false"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      start_period: 30s
+      retries: 10
   postgres:
     image: postgres:16-alpine
     environment:
       POSTGRES_DB: vyapaar_voice
       POSTGRES_USER: vyapaar
       POSTGRES_PASSWORD: change-me
-    ports:
-      - "5432:5432"
     volumes:
       - vyapaar_postgres:/var/lib/postgresql/data
     healthcheck:

@@ -2,6 +2,20 @@
 
 A mobile-friendly business workspace for recording udhaar, repayments, expenses, sales, and stock changes. This folder is a separate working copy of the supplied hackathon ZIP. The original ZIP is unchanged. The ZIP’s private `.env` was deliberately excluded.
 
+## Hackathon judging: start with one command
+
+From a fresh public GitHub clone, with Docker Engine and Docker Compose installed:
+
+```sh
+docker compose up --build
+```
+
+Open **http://localhost:3000**. This serves the real welcome screen, its interactive guest demo, and account workspaces. No `.env` file, API keys, cloud database, or manual migrations are required. Compose builds the app, starts its bundled PostgreSQL database, waits for database health, and automatically applies migrations before exposing the app on port 3000. Customer accounts and records persist in a named Docker volume.
+
+Text commands, confirmation, the daily dashboard, customer histories, and stock alerts work without keys. Voice displays an unavailable message until a speech provider is configured; WhatsApp is disabled by default. The bundled `change-me` database password is only a local setup value, and PostgreSQL is not exposed as a host port. `.dockerignore` excludes local credentials and environment files from the image. `.env.example` documents optional manual configuration.
+
+Stop with `docker compose down`. This preserves the database volume. Docker verification on the development machine is limited because Docker is not installed; migration and server startup are checked separately against a fresh database without an environment file or API keys.
+
 ## Try it now — no accounts or API keys
 
 Requires Node.js 20 or newer. Dependencies from the supplied archive are included in this local copy.
@@ -57,19 +71,20 @@ Stop the demo first if using the same port.
 ```powershell
 Copy-Item .env.example .env
 # Edit .env with your own database URL and provider keys.
-docker compose up -d postgres
+npm run db:local
+# Use the local database connection created by that command, or your own PostgreSQL.
 npm run migrate
 npm start
 ```
 
-Docker is optional if you already have PostgreSQL elsewhere. The migration runner applies both `001_initial.sql` and `002_confirmation_drafts.sql`. Run migrations before using this version of the connected server. Open http://localhost:3000 and register your merchant account. The database and each merchant’s records are separated by authenticated server-side tenant filters.
+Docker is optional if you already have PostgreSQL elsewhere. The migration runner applies every pending SQL file in the migrations directory. Run migrations before using this version of the connected server. Open http://localhost:3000 and register your merchant account. The database and each merchant’s records are separated by authenticated server-side tenant filters.
 
 - `DATABASE_URL` is required for `npm start`, not for `npm run demo`.
 - `GROQ_API_KEY` enables audio transcription. Without it, type commands.
 - `OPENROUTER_API_KEY` enables structured AI intent extraction; otherwise the shared parser runs. Set `OPENROUTER_MODEL` to a model available in your account. The supplied default model was retained and has not been live-verified in this build.
 - Provider keys stay on the server. Use HTTPS when hosting to enable microphone access outside localhost.
 
-The connected path uses the existing Groq and OpenRouter integrations. No live provider calls, real merchant data, or existing credentials were used for development. A project-local PostgreSQL instance is available through npm run db:local. All four migrations and the WhatsApp workflow have now been integration-tested in an isolated PostgreSQL schema. Live speech and WhatsApp verification still require the configured accounts.
+The connected path uses the existing Groq and OpenRouter integrations. No live provider calls, real merchant data, or existing credentials were used for development. A project-local PostgreSQL instance is available through npm run db:local. All five migrations and the WhatsApp workflow have now been integration-tested in an isolated PostgreSQL schema. Live speech and WhatsApp verification still require the configured accounts.
 
 ## Tests
 
@@ -90,7 +105,7 @@ Implemented: official Twilio signature verification, durable inbound queue, dupl
 Run these in separate terminals in this project folder as needed:
 
 1. `npm run db:local` — optional PostgreSQL on port 55432. Preserves existing .env and its database URL.
-2. `npm run migrate` — applies all four migrations to the configured database.
+2. `npm run migrate` — applies all five migrations to the configured database.
 3. `npm run setup:local` — private credential page at http://127.0.0.1:3101.
 4. `node scripts/whatsapp-tunnel.js` — Windows x64 helper downloads Cloudflare's official client, publishes the restricted bridge, and saves the temporary HTTPS origin to .env.
 5. `npm start` — connected app at the PORT in .env, currently http://127.0.0.1:3100.
@@ -118,7 +133,7 @@ Try `Ramesh ka balance kitna hai` or `Ramesh ko 500 udhaar diya`. For writes, re
 
 ### Verification and limits
 
-All four migrations and the queue/link/confirmation/retry/media workflow have been exercised against real PostgreSQL. Provider tests use mocks and do not send messages. Live voice verification still requires a valid speech key, linked merchant workspace, and a phone round trip. The test suite uses the local database described in .local/database.json when present, otherwise an explicit WHATSAPP_TEST_DATABASE_URL; keep that local DB running for SQL tests. It creates a random isolated schema and removes only that schema afterward.
+All five migrations and the queue/link/confirmation/retry/media workflow have been exercised against real PostgreSQL. Provider tests use mocks and do not send messages. Live voice verification still requires a valid speech key, linked merchant workspace, and a phone round trip. The test suite uses the local database described in .local/database.json when present, otherwise an explicit WHATSAPP_TEST_DATABASE_URL; keep that local DB running for SQL tests. It creates a random isolated schema and removes only that schema afterward.
 
 The business operation and reply checkpoint commit together. Remote replies are at-least-once: a crash after Twilio accepts a send but before its ID is saved can duplicate the reply, but cannot repeat the ledger operation. Retries are bounded; trial limits, speech credits, and provider outages can prevent delivery. Receipts are recorded separately; API acceptance is not proof of delivery.
 

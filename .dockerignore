@@ -1,0 +1,14 @@
+.git
+.local
+.vercel
+node_modules
+.env
+.env.*
+!.env.example
+**/.env
+**/.env.*
+data
+work
+*.log
+
+!.env.example
