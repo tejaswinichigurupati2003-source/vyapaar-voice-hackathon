@@ -1,0 +1,14 @@
+node_modules/
+.env
+data/db.json
+
+.local/
+work/
+
+.vercel/
+.env.*
+!.env.example
+*.log
+
+.vercel
+.env*

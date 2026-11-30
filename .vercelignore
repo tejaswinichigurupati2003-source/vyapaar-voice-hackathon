@@ -1,0 +1,10 @@
+.git/
+.local/
+node_modules/
+.env
+.env.*
+tests/
+work/
+data/
+START-DEMO.cmd
+docker-compose.yml
